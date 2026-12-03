@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Campus Pulse · Admin</title>
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M5 17h5l3-7 5 13 3-6h6' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+</head>
+<body>
+  <!-- Sign in -->
+  <section id="login" class="login" hidden>
+    <div class="login-art" aria-hidden="true"><div class="pulse-ring"></div><div class="pulse-ring r2"></div><div class="pulse-ring r3"></div></div>
+    <div class="login-card">
+      <div class="brand big"><span class="logo"></span><div><b>Campus Pulse</b><small>RGUKT Ongole · Admin</small></div></div>
+      <h1>Who's on campus, right now.</h1>
+      <p class="muted">Live presence, heat map and student records — restricted to authorised administrators.</p>
+      <button id="signin" class="btn google"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span>Continue with Google</span></button>
+      <p id="login-error" class="error" role="alert"></p>
+      <p id="demo-note" class="demo-note" hidden>Demo mode — Firebase isn't connected yet, so you'll see 1,200 simulated students. <a href="student-app.html">Try the student app demo →</a></p>
+    </div>
+  </section>
+
+  <!-- App shell -->
+  <div id="app" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="brand"><span class="logo"></span><div><b>Campus Pulse</b><small>RGUKT Ongole</small></div></div>
+      <nav>
+        <a href="#overview" data-view="overview"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Overview</a>
+        <a href="#students" data-view="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/></svg>Students<span id="nav-count" class="nav-badge"></span></a>
+        <a href="#settings" data-view="settings"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-12a7 7 0 1 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Geofence</a>
+      </nav>
+      <a class="side-link" href="student-app.html" target="_blank"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>Student app demo</a>
+      <div class="side-foot">
+        <div id="mode-pill" class="mode-pill"></div>
+        <div class="me"><div id="me-avatar" class="avatar"></div><div><b id="me-name"></b><small id="me-email"></small></div></div>
+        <div class="row gap-s">
+          <button id="theme" class="btn ghost sm" title="Toggle theme">◐ Theme</button>
+          <button id="signout" class="btn ghost sm">Sign out</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <!-- OVERVIEW -->
+      <section class="view" data-view="overview">
+        <header class="topbar">
+          <div><h2>Overview</h2><p class="muted"><span class="live-dot"></span>Live · updated <span id="updated">—</span></p></div>
+          <div class="row gap-s"><div class="seg" id="ov-gender"><button data-v="all" class="on">All</button><button data-v="Male">Boys</button><button data-v="Female">Girls</button></div>
+            <select id="ov-batch" class="select"><option value="">All batches</option></select></div>
+        </header>
+        <div class="kpis">
+          <article class="kpi hero"><span>On campus now</span><b id="k-in">—</b><small id="k-in-sub"></small><div class="bar"><i id="k-in-bar"></i></div></article>
+          <article class="kpi boys"><span><i class="dot"></i>Boys on campus</span><b id="k-boys">—</b><small id="k-boys-sub"></small></article>
+          <article class="kpi girls"><span><i class="dot"></i>Girls on campus</span><b id="k-girls">—</b><small id="k-girls-sub"></small></article>
+          <article class="kpi out"><span><i class="dot"></i>Off campus</span><b id="k-out">—</b><small>location outside geofence</small></article>
+          <article class="kpi off"><span><i class="dot"></i>Not reporting</span><b id="k-off">—</b><small id="k-off-sub"></small></article>
+        </div>
+        <div class="grid-main">
+          <div class="card map-card">
+            <div class="card-head"><h3>Location heat map</h3>
+              <div class="row gap-s">
+                <div class="seg" id="map-scope"><button data-v="campus" class="on">Campus</button><button data-v="all">Everywhere</button></div>
+                <div class="seg" id="basemap"><button data-v="street">Map</button><button data-v="satellite">Satellite</button></div>
+                <div class="seg" id="map-layer"><button data-v="heat" class="on">Heat</button><button data-v="dots">Dots</button><button data-v="both">Both</button></div>
+              </div>
+            </div>
+            <div id="map" class="map"></div>
+            <div class="legend"><span><i class="lg heat"></i>Density</span><span><i class="lg b"></i>Boy</span><span><i class="lg g"></i>Girl</span><span><i class="lg fence"></i>Geofence</span></div>
+          </div>
+          <div class="stack">
+            <div class="card"><div class="card-head"><h3>Gender on campus</h3></div><div id="gender-chart"></div></div>
+            <div class="card grow"><div class="card-head"><h3>By batch</h3><small class="muted">on campus / registered</small></div><div id="batch-chart" class="batch-list"></div></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h3>Presence · last 24 hours</h3><small class="muted" id="trend-note"></small></div><div id="trend"></div></div>
+          <div class="card"><div class="card-head"><h3>Recent movement</h3><small class="muted">crossed the geofence</small></div><ul id="feed" class="feed"></ul></div>
+        </div>
+      </section>
+
+      <!-- STUDENTS -->
+      <section class="view" data-view="students">
+        <header class="topbar">
+          <div><h2>Students</h2><p class="muted" id="st-summary"></p></div>
+          <div class="row gap-s"><button id="export" class="btn ghost">⤓ Export CSV</button></div>
+        </header>
+        <div class="toolbar card">
+          <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search name, ID, email, phone…  ( / )" /></label>
+          <select id="f-gender" class="select"><option value="">Any gender</option><option value="Male">Boys</option><option value="Female">Girls</option></select>
+          <select id="f-batch" class="select"><option value="">All batches</option></select>
+          <select id="f-status" class="select"><option value="">Any status</option><option value="in">On campus</option><option value="out">Off campus</option><option value="offline">Not reporting</option><option value="blocked">Blocked</option></select>
+          <div id="bulk" class="bulk" hidden><b id="bulk-n"></b><button class="btn ghost sm" data-bulk="block">Block</button><button class="btn ghost sm" data-bulk="unblock">Unblock</button><button class="btn danger sm" data-bulk="delete">Delete</button></div>
+        </div>
+        <div class="card table-card">
+          <table class="table">
+            <thead><tr>
+              <th class="cb"><input type="checkbox" id="all-cb" aria-label="Select all" /></th>
+              <th data-sort="name">Student</th><th data-sort="studentId">ID</th><th data-sort="batch">Batch</th>
+              <th data-sort="gender">Gender</th><th data-sort="state">Status</th><th data-sort="lastSeen">Last seen</th><th></th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="pager"><span id="page-info" class="muted"></span><div class="row gap-s"><button class="btn ghost sm" id="prev">‹ Prev</button><button class="btn ghost sm" id="next">Next ›</button></div></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" data-view="settings">
+        <header class="topbar"><div><h2>Campus geofence</h2><p class="muted">Click the map to move the campus centre. Students inside the circle count as "on campus".</p></div></header>
+        <div class="grid-main">
+          <div class="card map-card"><div id="fence-map" class="map"></div></div>
+          <form id="fence-form" class="card form">
+            <label>Campus name<input name="name" required /></label>
+            <div class="row gap-s"><label>Latitude<input name="lat" type="number" step="any" required /></label><label>Longitude<input name="lng" type="number" step="any" required /></label></div>
+            <label>Radius <output id="r-out"></output><input name="radius" type="range" min="100" max="3000" step="25" /></label>
+            <label>Mark "not reporting" after (minutes)<input name="staleMinutes" type="number" min="15" max="1440" required /></label>
+            <button class="btn primary" type="submit">Save geofence</button>
+            <hr />
+            <h4>Administrators</h4>
+            <ul id="admins" class="admins"></ul>
+            <p class="muted small">Admin access is enforced by Firestore security rules. To change it, edit <code>firebase/firestore.rules</code> and <code>dashboard/config.js</code>.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Edit drawer -->
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <form id="edit-form">
+      <header><div class="row gap-s"><div class="avatar lg" id="d-avatar"></div><div><h3 id="d-title"></h3><small class="mono muted" id="d-email"></small></div></div><button type="button" class="icon-btn" data-close>✕</button></header>
+      <div id="d-status" class="d-status"></div>
+      <div id="d-map" class="d-map"></div>
+      <label>Full name<input name="name" required /></label>
+      <div class="row gap-s">
+        <label>Gender<select name="gender"><option>Male</option><option>Female</option></select></label>
+        <label>Batch<input name="batch" required /></label>
+      </div>
+      <label>Phone<input name="phone" inputmode="tel" /></label>
+      <label>Admin notes<textarea name="notes" rows="3" placeholder="Visible only to admins"></textarea></label>
+      <dl id="d-meta" class="meta"></dl>
+      <footer>
+        <button type="button" class="btn danger ghost" id="d-delete">Delete</button>
+        <button type="button" class="btn ghost" id="d-block"></button>
+        <button type="submit" class="btn primary">Save changes</button>
+      </footer>
+    </form>
+  </aside>
+
+  <dialog id="confirm" class="confirm"><form method="dialog"><h3 id="c-title"></h3><p id="c-body" class="muted"></p><menu><button value="no" class="btn ghost">Cancel</button><button value="yes" class="btn danger" id="c-yes">Confirm</button></menu></form></dialog>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="boot" class="boot"><span class="logo"></span></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

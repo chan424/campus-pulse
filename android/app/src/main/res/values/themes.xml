@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.CampusPulse" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#F6F7FB</item>
+        <item name="android:navigationBarColor">#F6F7FB</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">#F6F7FB</item>
+    </style>
+    <color name="ic_bg">#4F46E5</color>
+</resources>

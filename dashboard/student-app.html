@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Campus Pulse · Student app demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  :root { --a: #4f46e5; --ink: #0d1324; --ink2: #5a6480; --line: #e6e8f0; --bg: #f6f7fb; --in: #0f9d6b; }
+  * { box-sizing: border-box; } body { margin: 0; min-height: 100vh; font: 14px/1.45 Inter, system-ui, sans-serif; color: var(--ink);
+    background: radial-gradient(900px 500px at 85% 0%, #4f46e522, transparent), radial-gradient(700px 400px at 0% 100%, #e0408a18, transparent), #eceef5;
+    display: grid; grid-template-columns: minmax(0, 420px) 380px; gap: 56px; justify-content: center; align-items: center; padding: 40px 20px; }
+  h1, h2, h3 { font-family: "Plus Jakarta Sans", Inter, sans-serif; letter-spacing: -.02em; margin: 0; }
+  .intro h1 { font-size: 34px; line-height: 1.1; } .intro p { color: var(--ink2); } .intro ol { color: var(--ink2); padding-left: 18px; } .intro li { margin: 6px 0; }
+  .intro a { color: var(--a); font-weight: 600; text-decoration: none; } code { font-family: "JetBrains Mono", monospace; font-size: 12px; background: #fff; padding: 1px 6px; border-radius: 6px; }
+  .phone { width: 380px; height: 790px; background: #0b0f1c; border-radius: 54px; padding: 12px; box-shadow: 0 50px 100px -30px rgba(15, 20, 50, .45), inset 0 0 0 2px #2a3150; position: relative; }
+  .screen { width: 100%; height: 100%; border-radius: 43px; overflow: hidden; background: var(--bg); position: relative; display: flex; flex-direction: column; }
+  .notch { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 110px; height: 30px; background: #0b0f1c; border-radius: 20px; z-index: 5; }
+  .status { height: 48px; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 28px 4px; font-size: 13px; font-weight: 600; flex: none; }
+  .page { flex: 1; overflow: auto; padding: 18px 22px 26px; display: none; flex-direction: column; gap: 16px; animation: in .3s ease; } .page.on { display: flex; }
+  @keyframes in { from { opacity: 0; transform: translateX(14px); } }
+  .logo { width: 64px; height: 64px; border-radius: 20px; background: linear-gradient(135deg, #6d64ff, #4f46e5 55%, #2b23b8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 17h5l3-7 5 13 3-6h6' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat; box-shadow: 0 14px 30px -12px #4f46e5; }
+  .btn { border: 0; border-radius: 16px; padding: 15px; font: 600 15px Inter, sans-serif; cursor: pointer; width: 100%; display: flex; gap: 10px; align-items: center; justify-content: center; }
+  .btn.p { background: var(--a); color: #fff; box-shadow: 0 10px 24px -10px var(--a); } .btn.p:disabled { opacity: .45; box-shadow: none; }
+  .btn.w { background: #fff; color: var(--ink); border: 1px solid var(--line); } .btn.t { background: none; color: var(--ink2); padding: 8px; font-size: 13px; }
+  .muted { color: var(--ink2); margin: 0; } .small { font-size: 12px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
+  label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink2); }
+  input { width: 100%; min-width: 0; font: 15px Inter, sans-serif; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; outline: none; }
+  input:focus { border-color: var(--a); box-shadow: 0 0 0 3px #4f46e522; } input[readonly] { background: #f0f1f6; color: var(--ink2); font-family: "JetBrains Mono", monospace; font-size: 13px; }
+  .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .chip { border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 14px; font-weight: 600; cursor: pointer; text-align: center; font-size: 14px; }
+  .chip.on { border-color: var(--a); background: #eef0ff; color: var(--a); }
+  .err { color: #dc2f45; font-size: 12px; font-weight: 500; min-height: 16px; margin: 0; }
+  .consent { display: flex; gap: 10px; font-size: 12px; color: var(--ink2); background: #fff; border: 1px solid var(--line); padding: 12px; border-radius: 14px; align-items: flex-start; font-weight: 500; }
+  .consent input { width: 18px; height: 18px; accent-color: var(--a); margin: 1px 0 0; padding: 0; }
+  .sheet { position: absolute; inset: 0; background: rgba(10, 14, 30, .45); display: none; align-items: flex-end; z-index: 4; } .sheet.on { display: flex; }
+  .sheet > div { background: #fff; width: 100%; border-radius: 28px 28px 0 0; padding: 22px; display: grid; gap: 12px; animation: up .25s ease; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+  .idcard { background: linear-gradient(140deg, #4f46e5, #2b23b8 75%); color: #fff; border-radius: 22px; padding: 18px; display: grid; gap: 14px; box-shadow: 0 20px 40px -20px #4f46e5; position: relative; overflow: hidden; }
+  .idcard::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; border: 24px solid #ffffff14; }
+  .idcard small { color: #ffffffb3; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; } .idcard b { font-family: "Plus Jakarta Sans"; font-size: 20px; display: block; }
+  .idcard .mono { font-family: "JetBrains Mono", monospace; font-size: 13px; } .idrow { display: flex; gap: 22px; }
+  .presence { display: flex; gap: 14px; align-items: center; } .orb { width: 52px; height: 52px; border-radius: 50%; background: #dbf6ea; display: grid; place-items: center; flex: none; position: relative; }
+  .orb i { width: 16px; height: 16px; border-radius: 50%; background: var(--in); box-shadow: 0 0 0 0 #0f9d6b88; animation: p 2s infinite; } @keyframes p { 70% { box-shadow: 0 0 0 14px #0f9d6b00; } }
+  .presence b { font-size: 16px; display: block; } .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; } .row:first-child { border: 0; }
+  .ok { color: var(--in); font-weight: 600; }
+  .acct { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; } .acct:hover { background: #f6f7fb; }
+  .av { width: 36px; height: 36px; border-radius: 50%; background: #0f9d6b; color: #fff; display: grid; place-items: center; font-weight: 700; }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; justify-items: center; } }
+</style>
+</head>
+<body>
+  <section class="intro">
+    <h1>Student app — interactive demo</h1>
+    <p>This mirrors the Android app screen-for-screen. Try it:</p>
+    <ol>
+      <li>Tap <b>Continue with Google</b> and type a college email such as <code>o233434@rguktong.ac.in</code>, <code>r21xxxx</code>, <code>s22xxxx</code> or <code>ro23xxxx</code>.</li>
+      <li>A personal Gmail or a non-student ID is rejected.</li>
+      <li>First sign-in asks for name + gender, then registration is done — the app just runs in the background from then on.</li>
+    </ol>
+    <p><a href="index.html">← Back to the admin dashboard</a></p>
+  </section>
+
+  <div class="phone"><div class="screen">
+    <div class="notch"></div>
+    <div class="status"><span id="clock">9:41</span><span>●●● ⌁ ▮</span></div>
+
+    <!-- welcome -->
+    <div class="page on" id="p-welcome">
+      <div style="flex:1;display:grid;place-content:center;gap:18px;text-align:center;justify-items:center">
+        <div class="logo"></div>
+        <h2 style="font-size:28px">Campus Pulse</h2>
+        <p class="muted">RGUKT Ongole student presence.<br/>Sign in once with your college account.</p>
+      </div>
+      <button class="btn w" id="google"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+      <p class="err" id="w-err" style="text-align:center"></p>
+      <p class="muted small" style="text-align:center">Only @rguktong.ac.in student accounts</p>
+    </div>
+
+    <!-- register -->
+    <div class="page" id="p-register">
+      <div><h2 style="font-size:24px">Welcome! 👋</h2><p class="muted">One-time registration. Takes 20 seconds.</p></div>
+      <label>College email<input id="r-email" readonly /></label>
+      <div style="display:flex;gap:10px"><label style="flex:1">Student ID<input id="r-id" readonly /></label><label style="width:110px">Batch<input id="r-batch" readonly /></label></div>
+      <label>Full name<input id="r-name" placeholder="As in college records" /></label>
+      <label>Gender<div class="chips"><div class="chip" data-g="Male">👦 Boy</div><div class="chip" data-g="Female">👧 Girl</div></div></label>
+      <label>Phone (optional)<input id="r-phone" inputmode="tel" placeholder="10-digit mobile" /></label>
+      <label class="consent"><input type="checkbox" id="r-consent" /><span>I agree to share this phone's location with RGUKT Ongole administration for campus presence and safety. It is visible only to authorised admins.</span></label>
+      <button class="btn p" id="r-go" disabled>Register</button>
+    </div>
+
+    <!-- home -->
+    <div class="page" id="p-home">
+      <div><p class="muted small">Signed in</p><h2 style="font-size:22px" id="h-hi"></h2></div>
+      <div class="idcard"><div><small>Student</small><b id="h-name"></b></div>
+        <div class="idrow"><div><small>ID</small><div class="mono" id="h-id"></div></div><div><small>Batch</small><div class="mono" id="h-batch"></div></div><div><small>Gender</small><div class="mono" id="h-g"></div></div></div></div>
+      <div class="card presence"><div class="orb"><i></i></div><div><b>You're on campus</b><span class="muted small">Location shared <span id="h-ago">just now</span></span></div></div>
+      <div class="card">
+        <div class="row"><span>Location permission</span><span class="ok">Allowed all the time ✓</span></div>
+        <div class="row"><span>Background updates</span><span class="ok">Every 15 min ✓</span></div>
+        <div class="row"><span>Battery optimisation</span><span class="ok">Unrestricted ✓</span></div>
+      </div>
+      <p class="muted small" style="text-align:center">That's it — you can close the app. It keeps working in the background.</p>
+      <button class="btn t" id="h-out">Sign out</button>
+    </div>
+
+    <!-- google account sheet -->
+    <div class="sheet" id="sheet"><div>
+      <h3>Choose an account</h3><p class="muted small">to continue to Campus Pulse</p>
+      <div class="acct" data-email="o233434@rguktong.ac.in"><div class="av">O</div><div><b>o233434@rguktong.ac.in</b><div class="muted small">College account</div></div></div>
+      <div class="acct" data-email="someone.personal@gmail.com"><div class="av" style="background:#e0408a">S</div><div><b>someone.personal@gmail.com</b><div class="muted small">Personal account</div></div></div>
+      <label>Or use another account<input id="s-email" placeholder="r219876@rguktong.ac.in" /></label>
+      <button class="btn p" id="s-go">Continue</button>
+    </div></div>
+  </div></div>
+
+<script type="module">
+  import { parseStudentEmail } from "./data.js";
+  const $ = (s) => document.querySelector(s);
+  const show = (id) => document.querySelectorAll(".page").forEach((p) => p.classList.toggle("on", p.id === id));
+  let gender = "", profile = JSON.parse(localStorage.getItem("cp-demo-student") || "null");
+  if (profile) home();
+  setInterval(() => ($("#clock").textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, "")), 1000);
+  $("#google").onclick = () => $("#sheet").classList.add("on");
+  $("#sheet").onclick = (e) => { if (e.target.id === "sheet") $("#sheet").classList.remove("on"); };
+  document.querySelectorAll(".acct").forEach((a) => (a.onclick = () => login(a.dataset.email)));
+  $("#s-go").onclick = () => login($("#s-email").value);
+  function login(email) {
+    $("#sheet").classList.remove("on"); email = (email || "").trim().toLowerCase();
+    const p = parseStudentEmail(email);
+    if (!p) { $("#w-err").textContent = email.endsWith("@rguktong.ac.in") ? `${email} isn't a student ID account.` : `Use your @rguktong.ac.in college account, not ${email || "that account"}.`; return; }
+    $("#w-err").textContent = ""; $("#r-email").value = email; $("#r-id").value = p.id; $("#r-batch").value = p.batch; show("p-register");
+  }
+  document.querySelectorAll(".chip").forEach((c) => (c.onclick = () => { gender = c.dataset.g; document.querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === c)); valid(); }));
+  ["#r-name", "#r-consent", "#r-phone"].forEach((s) => $(s).addEventListener("input", valid));
+  function valid() { $("#r-go").disabled = !($("#r-name").value.trim().length >= 3 && gender && $("#r-consent").checked); }
+  $("#r-go").onclick = () => {
+    profile = { email: $("#r-email").value, id: $("#r-id").value, batch: $("#r-batch").value, name: $("#r-name").value.trim(), gender };
+    localStorage.setItem("cp-demo-student", JSON.stringify(profile)); home();
+  };
+  function home() {
+    $("#h-hi").textContent = `Hi, ${profile.name.split(" ")[0]}`; $("#h-name").textContent = profile.name; $("#h-id").textContent = profile.id;
+    $("#h-batch").textContent = profile.batch; $("#h-g").textContent = profile.gender === "Male" ? "Boy" : "Girl"; show("p-home");
+  }
+  $("#h-out").onclick = () => { localStorage.removeItem("cp-demo-student"); profile = null; show("p-welcome"); };
+</script>
+</body>
+</html>

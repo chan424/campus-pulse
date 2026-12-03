@@ -1,0 +1,58 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      # Optional: put the contents of google-services.json in a repo secret named
+      # GOOGLE_SERVICES_JSON to build the live (Firebase) app without committing it.
+      - name: Firebase config from secret
+        env:
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GS" ]; then echo "$GS" > android/app/google-services.json; fi
+          if [ -f android/app/google-services.json ]; then echo "MODE=live" >> $GITHUB_ENV; else echo "MODE=demo" >> $GITHUB_ENV; fi
+
+      - name: Build APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk CampusPulse.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CampusPulse-apk
+          path: CampusPulse.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v1.0.${{ github.run_number }}
+          name: Campus Pulse 1.0.${{ github.run_number }} (${{ env.MODE }})
+          make_latest: true
+          files: CampusPulse.apk
+          body: |
+            **Download:** `CampusPulse.apk` below → open on the phone → allow "Install unknown apps".
+
+            Build mode: **${{ env.MODE }}** ${{ env.MODE == 'demo' && '— no Firebase yet; sign in with any college email to try the flow.' || '— connected to Firebase.' }}
