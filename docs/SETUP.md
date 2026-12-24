@@ -16,8 +16,8 @@ Do this signed in as the Google account that should own the project (e.g. `datao
 ## 3. Connect the Android app
 1. **Project settings → Your apps → Add app → Android**
    - Package name: `com.rguktong.campuspulse`
-   - **SHA-1:** `AB:7C:22:7B:55:DE:4A:85:D6:C2:CC:0D:BC:78:43:D9:D3:02:63:30`
-   - SHA-256 (add under the app afterwards): `B9:A9:4D:70:9C:09:31:82:58:4B:0A:B4:16:04:74:1B:5B:7F:E1:FE:74:11:0C:AC:0E:6E:5B:12:28:77:F5:A0`
+   - **SHA-1** and **SHA-256**: use the two fingerprints that `scripts/new-signing-key.ps1` prints.
+     Make the key first; see [Signing key](#signing-key).
 2. Download `google-services.json` and either
    - commit it to `android/app/google-services.json`, **or**
    - paste its contents into a repo secret named `GOOGLE_SERVICES_JSON`
@@ -51,10 +51,34 @@ still, more when moving), so ~800 active students fit in the free tier. For the 
 switch to the Blaze pay-as-you-go plan — about ₹40–60/day for 3,000 students.
 
 ### Signing key
-`android/keystore/campuspulse.jks` (password `campuspulse`) is committed so every build has the
-same SHA-1 registered above. For production, generate your own key, register its SHA-1 in Firebase,
-store it as secrets and set `CP_KEYSTORE`, `CP_STORE_PASS`, `CP_KEY_ALIAS`, `CP_KEY_PASS` in the
-workflow — anyone with the committed key could sign an APK that installs over this one.
+Android only installs an update if it is signed with the same key as the app already on the phone.
+Whoever holds the key can publish updates to it, so the key is private and is not in this repository.
+
+**Make it once**, on your own Windows computer (needs Java):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\new-signing-key.ps1
+```
+
+The script creates the key in `campus-pulse-signing` in your user folder, then copies two values
+to the clipboard, one at a time. Add each as a secret under
+[Settings → Secrets and variables → Actions](https://github.com/chan424/campus-pulse/settings/secrets/actions):
+
+| Secret | What it is |
+| --- | --- |
+| `CP_KEYSTORE_BASE64` | The key file, as text |
+| `CP_STORE_PASS` | Its password |
+
+Then run **Actions → Android APK → Run workflow**. Until both secrets exist, the workflow only checks
+that the app builds and publishes nothing.
+
+**Keep a backup** of the key file and password somewhere safe and offline. If you lose them you cannot
+update the app; every student has to uninstall and reinstall it.
+
+**The old key.** Release 1.0.1 was signed with a key that was public in this repository
+(SHA-256 starting `B9:A9:4D:70`). Treat it as unsafe for good: it is still in the git history. The workflow refuses to
+publish with it. Anyone with 1.0.1 must uninstall it before installing a newer version. If you
+ever registered that fingerprint in Firebase, remove it there.
 
 ### Privacy
 Students give explicit consent at registration; location is visible only to the admin accounts;

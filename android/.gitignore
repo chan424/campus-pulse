@@ -6,3 +6,7 @@ local.properties
 .DS_Store
 captures/
 .cxx/
+# Signing keys never belong in this repository
+*.jks
+*.keystore
+*.p12

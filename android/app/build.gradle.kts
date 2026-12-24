@@ -25,23 +25,27 @@ android {
         buildConfigField("String", "STUDENT_DOMAIN", "\"rguktong.ac.in\"")
     }
 
+    // The release key is private and never lives in this repository. Release builds read it
+    // from CP_KEYSTORE (a file path) and CP_STORE_PASS. See docs/SETUP.md, "Signing key".
+    // Debug builds use the Android tools' own debug key on each computer.
+    val keyFile = System.getenv("CP_KEYSTORE").orEmpty()
+    val keyPass = System.getenv("CP_STORE_PASS").orEmpty()
+    val hasReleaseKey = keyFile.isNotBlank() && keyPass.isNotBlank()
+
     signingConfigs {
-        // A fixed key so every build (CI or local) has the same SHA-1, which
-        // must be registered in Firebase for Google Sign-In to work.
-        // Override with env vars CP_KEYSTORE / CP_STORE_PASS / CP_KEY_ALIAS / CP_KEY_PASS.
-        create("campus") {
-            storeFile = file(System.getenv("CP_KEYSTORE") ?: "../keystore/campuspulse.jks")
-            storePassword = System.getenv("CP_STORE_PASS") ?: "campuspulse"
-            keyAlias = System.getenv("CP_KEY_ALIAS") ?: "campuspulse"
-            keyPassword = System.getenv("CP_KEY_PASS") ?: "campuspulse"
+        if (hasReleaseKey) create("release") {
+            storeFile = file(keyFile)
+            storePassword = keyPass
+            keyAlias = "campuspulse"
+            keyPassword = keyPass
         }
     }
 
     buildTypes {
-        debug { signingConfig = signingConfigs.getByName("campus") }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("campus")
+            // Without a key the release APK stays unsigned, and Android refuses to install it.
+            signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else null
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
