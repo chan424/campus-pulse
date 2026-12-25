@@ -69,6 +69,13 @@ to the clipboard, one at a time. If it stops halfway, run it again and it carrie
 | `CP_KEYSTORE_BASE64` | The key file, as text |
 | `CP_STORE_PASS` | Its password |
 
+If you have [GitHub CLI](https://cli.github.com), you can skip the pasting. Run this after the first script;
+it signs you in and saves both secrets for you:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\save-signing-secrets.ps1
+```
+
 Then run **Actions → Android APK → Run workflow**. Until both secrets exist, the workflow only checks
 that the app builds and publishes nothing.
 
