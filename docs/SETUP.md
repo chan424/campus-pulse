@@ -61,7 +61,7 @@ powershell -ExecutionPolicy Bypass -File scripts\new-signing-key.ps1
 ```
 
 The script creates the key in `campus-pulse-signing` in your user folder, then copies two values
-to the clipboard, one at a time. Add each as a secret under
+to the clipboard, one at a time. If it stops halfway, run it again and it carries on with the same key. Add each as a secret under
 [Settings → Secrets and variables → Actions](https://github.com/chan424/campus-pulse/settings/secrets/actions):
 
 | Secret | What it is |
